@@ -1,0 +1,30 @@
+{
+  "name": "pdf-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "eval": "bun evals/score.ts",
+    "eval:usage": "bun evals/usage.ts",
+    "eval:graph": ".venv/bin/python3 evals/graph.py",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.7",
+    "@langchain/langgraph": "^1.8.2",
+    "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
+    "@langchain/openrouter": "^0.4.31",
+    "@langchain/typesafe": "^0.1.0",
+    "deepagents": "^1.18.0",
+    "effect": "^4.2.1",
+    "langchain": "^1.6.14",
+    "reductoai": "^0.22.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.6.12",
+    "bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

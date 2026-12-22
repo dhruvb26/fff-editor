@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.DS_Store
+.venv/
+__pycache__/
+workspace/
+workspaces/
+data/
+
+# The correct PDFs to score against, filled PDFs to score, and their reports
+evals/expected/
+evals/output/
+
+.claude/
