@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!package.json
+!bun.lock
+!tsconfig.json
+!tui.ts
+!src
+!skills
+!viewer
+!evals/requirements.txt
+**/__pycache__
