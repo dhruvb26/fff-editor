@@ -9,7 +9,7 @@ You need [Docker](https://www.docker.com), and a `.env` file with these:
 - `OPENROUTER_API_KEY`
 - Optional: `OPENROUTER_MODEL` as `provider/model`, for a model that supports tool calling. Without it, the agent uses `openai/gpt-6.1-terra`
 - `REDUCTO_API_KEY`, for reading PDFs with [Reducto](https://studio.reducto.ai)
-- Optional: the `LANGSMITH_*` variables for tracing, and `LANGSMITH_READ`, a key that may read runs, for cost and time in the evals
+- Optional: the `LANGSMITH_*` variables for tracing, and `LANGSMITH_READ`, a key that may read runs, for cost and time in the evals. To skip setting these up, copy them from [this Doppler link](https://share.doppler.com/s/cg4e3gs6arvnc116f85gekgmdwpygthm5rqostiq#rwwgisX24lA2waTSdpi3xOgQdThtuWpdZ7HdPG6jgdqcZ0IwtYiPW1cT9aCpUlC2) into `.env`
 
 Put the blank forms and the source documents in `workspace/`, for example in `workspace/forms` and `workspace/context`.
 
