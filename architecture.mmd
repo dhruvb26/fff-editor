@@ -1,0 +1,28 @@
+%%{init: {
+  "theme": "base",
+  "fontFamily": "Helvetica, Arial, sans-serif",
+  "themeVariables": {
+    "fontFamily": "Helvetica, Arial, sans-serif",
+    "fontSize": "15px",
+    "background": "#F8F8F8",
+    "primaryColor": "#FFFFFF",
+    "primaryTextColor": "#191919",
+    "primaryBorderColor": "#D5D5D5",
+    "lineColor": "#6B6B6B",
+    "edgeLabelBackground": "#F8F8F8"
+  }
+}}%%
+flowchart LR
+  you([You, in the chat]) -->|message| main[Main agent]
+  main -->|fill_form| split[Split the form<br/>into sections]
+  split --> subs[[Subagents<br/>one for each section,<br/>all at once]]
+  subs -->|fill_fields| check{Value fits the field?<br/>Quote is in the source?}
+  check -.->|no: told why| subs
+  check -->|yes| out[(Filled PDF<br/>and notes)]
+  out --> reply([Reply: questions,<br/>and what is missing])
+  main <-.-> db[(Postgres<br/>threads and<br/>form progress)]
+
+  classDef accent fill:#317CFF,stroke:#317CFF,color:#FFFFFF
+  classDef saved fill:#00A558,stroke:#00A558,color:#FFFFFF
+  class main,subs accent
+  class out saved
