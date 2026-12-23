@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filled forms</title>
+<style>
+  :root {
+    --ink: #191919; --muted: #6b6b6b; --wash: #f8f8f8; --card: #fff; --border: #e3e3e3; --brand: #317cff;
+    --answer: #00a558; --ask_user: #f59e0b; --needs_other_section: #317cff; --leave_blank: #d1d1d1; --pending: #ececec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-rows: 40px 1fr; font: 12px/1.4 Inter, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--wash); }
+  header { display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+  header b { font-weight: 500; }
+  select {
+    font: inherit; color: inherit; max-width: 60vw; padding: 4px 28px 4px 8px; border: 1px solid var(--border); border-radius: 6px;
+    appearance: none; -webkit-appearance: none;
+    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236b6b6b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center;
+  }
+  main { display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+  iframe { width: 100%; height: 100%; border: 0; background: var(--wash); }
+  aside { overflow-y: auto; background: var(--card); border-left: 1px solid var(--border); }
+  .summary { position: sticky; top: 0; z-index: 1; padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+  details { border-bottom: 1px solid var(--border); }
+  summary { cursor: pointer; padding: 8px 12px; font-weight: 500; display: flex; gap: 8px; }
+  summary span { margin-left: auto; color: var(--muted); font-weight: 400; white-space: nowrap; }
+  .field { position: relative; padding: 6px 12px 6px 30px; }
+  .field .dot { position: absolute; left: 14px; top: 11px; }
+  .value { font-weight: 500; overflow-wrap: anywhere; }
+  .value.none { font-weight: 400; color: var(--muted); }
+  .question, .why { color: var(--muted); }
+  .why { color: #444; margin-top: 2px; }
+  .source { margin-top: 6px; padding: 6px 8px; border-left: 2px solid var(--border); color: #444; }
+  .source b { display: block; font-weight: 500; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; color: var(--muted); }
+  .empty { padding: 24px 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header><b>Filled forms</b><select id="pdfs" aria-label="Form"></select><span id="count" style="color: var(--muted)"></span></header>
+<main><iframe id="pdf" title="The filled form"></iframe><aside id="notes"></aside></main>
+<script type="module">
+const LABELS = { answer: "Answered", ask_user: "Question", needs_other_section: "Waiting", leave_blank: "Blank", pending: "Not decided" };
+const pdfs = document.getElementById("pdfs"), frame = document.getElementById("pdf"), notes = document.getElementById("notes");
+const escape = (text) => String(text ?? "").replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
+const dot = (group) => `<span class="dot" style="background: var(--${group})"></span>`;
+const url = (kind) => `/${kind}?path=${encodeURIComponent(pdfs.value)}`;
+
+const headline = (field) =>
+  field.group === "answer" ? `<div class="value">${escape(field.value)}</div>` : `<div class="value none">${LABELS[field.group]}</div>`;
+const why = (field) => field.reason ?? field.question ?? field.needs ?? "";
+
+function source({ source }) {
+  if (!source) return "";
+  if (source.type === "field") return `<div class="source"><b>From other fields</b>${escape(source.fields.join(", "))}</div>`;
+  const from = source.type === "document" ? source.path : `What you said (${source.message})`;
+  return `<div class="source"><b>${escape(from)}</b>“${escape(source.quote)}”</div>`;
+}
+
+function showNotes(form) {
+  if (!form) return (notes.innerHTML = `<div class="empty">This PDF has no notes. The agent saves them when it fills a form.</div>`);
+  const fields = form.sections.flatMap((section) => section.fields);
+  const counts = Object.keys(LABELS).map((group) => [group, fields.filter((field) => field.group === group).length]).filter(([, count]) => count);
+  notes.innerHTML =
+    `<div class="summary"><div class="bar">${counts.map(([group, count]) => `<span style="flex: ${count}; background: var(--${group})"></span>`).join("")}</div>` +
+    `<div class="legend">${counts.map(([group, count]) => `<span>${dot(group)}${LABELS[group]} ${count}</span>`).join("")}</div></div>` +
+    form.sections.map((section) => {
+      const answered = section.fields.filter((field) => field.group === "answer").length;
+      return `<details open><summary>${escape(section.title)}<span>${answered} of ${section.fields.length}</span></summary>` +
+        section.fields.map((field) =>
+          `<div class="field">${dot(field.group)}${headline(field)}` +
+          `<div class="question">${escape(field.label)}</div><div class="why">${escape(why(field))}</div>${source(field)}` +
+          `<div class="source"><b>${escape(field.id)} · page ${field.page}</b></div></div>`).join("") + `</details>`;
+    }).join("");
+}
+
+async function show() {
+  frame.src = url("pdf");
+  const response = await fetch(url("notes"));
+  showNotes(response.ok ? await response.json() : undefined);
+}
+
+const paths = await (await fetch("/pdfs")).json();
+pdfs.innerHTML = paths.map((path) => `<option>${escape(path)}</option>`).join("");
+document.getElementById("count").textContent = `${paths.length} PDFs`;
+pdfs.addEventListener("change", show);
+if (paths.length) show();
+else notes.innerHTML = `<div class="empty">There are no PDFs in workspace/outputs.</div>`;
+</script>
+</body>
+</html>
