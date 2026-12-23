@@ -25,6 +25,8 @@ import { toLocalPath } from "./workspace.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const OUTPUT_DIR = toLocalPath("/outputs");
+/** Written when a turn ends. session.sh watches it, to copy a session's outputs out of its container. */
+const TURN_ENDED = "/tmp/turn-ended";
 
 /**
  * Lists the turn's trace next to the forms it saves, for evals/usage.ts. The first run to start is
@@ -72,6 +74,7 @@ async function runTurn(threadId: string, text: string, signal: AbortSignal, send
     });
   } finally {
     stopListening();
+    await Bun.write(TURN_ENDED, String(Date.now()));
   }
 }
 

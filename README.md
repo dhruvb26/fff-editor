@@ -1,4 +1,4 @@
-# pdf-editor
+# fff-editor
 
 An agent that fills in PDF forms from the documents you give it, and records why it filled each field the way it did. It is written in TypeScript on [deepagents](https://github.com/langchain-ai/deepagentsjs).
 
@@ -32,7 +32,7 @@ docker compose --profile viewer up --detach
 
 ### Sandboxed sessions
 
-A session is one conversation in a container of its own. It works on a copy of the folder you give it, cannot change anything on your computer, and cannot see another session's files. When you leave the chat, what it saved in `outputs/` is copied back into the folder.
+A session is one conversation in a container of its own. It works on a copy of the folder you give it, cannot change anything on your computer, and cannot see another session's files. Each time the agent finishes replying, what it saved in `outputs/` is copied back into the folder, so the session does not have to end for you to get the filled forms.
 
 ```bash
 ./session.sh workspaces/1
